@@ -56,3 +56,19 @@ Tests use temporary databases.
 
 Use Home scenes to apply Evening glow, Focus time or Lights out. Administrators can create, edit and delete scenes. Users can apply saved scenes. Each device can be left unchanged, switched on or switched off. Scenes persist in SQLite. The theme button saves your light/dark preference in the browser.
 
+
+## Hosting on Render
+
+HomeOS runs a FastAPI server, a background automation loop and SQLite. A static Netlify deployment alone cannot run this application.
+
+1. In Render, create a **Web Service** connected to this GitHub repository.
+2. Select Python and the main branch. Leave the root directory empty.
+3. Set the build command to `pip install -r requirements.txt`.
+4. Set the start command to `uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"`.
+5. Set `HOMEOS_SECURE_COOKIE=1` for the HTTPS service. Render's service hostname is automatically allowed.
+6. For persistent accounts, routines and history, attach a persistent disk on a paid service, mount it at `/var/data`, and set `HOMEOS_DB_PATH=/var/data/smart_home.db`.
+7. Deploy and open the Render HTTPS URL. Create the first administrator immediately before sharing the URL.
+
+Without a persistent disk, SQLite changes can disappear on restart or redeploy. Sleeping services cannot reliably run schedules while asleep. Use a single instance and worker. Only trust forwarded headers when traffic reaches the server through your trusted hosting proxy.
+
+See [Render's FastAPI guide](https://render.com/docs/deploy-fastapi) and [persistent disk documentation](https://render.com/docs/disks).

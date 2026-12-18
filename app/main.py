@@ -1,5 +1,5 @@
 from __future__ import annotations
-import csv, io, sqlite3
+import csv, io, sqlite3, os
 from contextlib import contextmanager
 from datetime import datetime, timezone, timedelta, date
 from pathlib import Path
@@ -13,7 +13,7 @@ from .security_routes import install
 from .scenes import install_scenes
 
 ROOT = Path(__file__).resolve().parent.parent
-DB = ROOT / "smart_home.db"
+DB = Path(os.environ.get("HOMEOS_DB_PATH", str(ROOT / "smart_home.db")))
 STATIC = ROOT / "static"
 app = FastAPI(title="HomeOS Smart Home Simulator", version="4.0.0")
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
@@ -34,6 +34,7 @@ def dbconn():
         c.close()
 
 def init_db():
+    DB.parent.mkdir(parents=True, exist_ok=True)
     with dbconn() as c:
         c.execute("""CREATE TABLE IF NOT EXISTS devices(
           id TEXT PRIMARY KEY, name TEXT NOT NULL, room TEXT NOT NULL, kind TEXT NOT NULL,

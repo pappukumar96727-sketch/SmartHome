@@ -11,6 +11,8 @@ def install(app, security, static):
     @app.middleware("http")
     async def protect(request:Request, call_next):
         hosts = {h.strip().lower() for h in os.environ.get("HOMEOS_ALLOWED_HOSTS","localhost,127.0.0.1,::1").split(",")}
+        if os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
+            hosts.add(os.environ["RENDER_EXTERNAL_HOSTNAME"].lower())
         if request.url.hostname not in hosts:
             return JSONResponse({"detail":"Host not allowed"},status_code=400)
         path=request.url.path
